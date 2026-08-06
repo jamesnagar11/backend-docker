@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: postgres
+    restart: always
+    environment:
+      - POSTGRES_PASSWORD=secretpassword
+    ports:
+      - "5432:5432"
+    volumes:
+      - datadb:/var/lib/postgresql/data
+    networks:
+      - user_network
+
+  backend:
+    build:
+      context: ./
+      dockerfile: Dockerfile
+      network: host
+
+    container_name: backend22-container
+
+    restart: always
+
+    environment:
+      - DATABASE_URL=postgresql://postgres:secretpassword@db:5432/postgres
+
+    ports:
+      - "9000:8080"
+
+    networks:
+      - user_network
+
+    depends_on:
+      - db
+  
+volumes:
+  datadb:
+
+networks:
+  user_network:
